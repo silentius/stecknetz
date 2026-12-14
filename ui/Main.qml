@@ -1,0 +1,602 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: window
+
+    required property var discovery
+    property string selectedMac: ""
+    readonly property var selectedDevice: discovery.devices.find(device => device.mac === selectedMac)
+    readonly property bool networkBusy: discovery.scanning || discovery.readingFritzNames
+                                        || discovery.requestingLanPermission
+    readonly property bool hasReportedPowerlineNetwork: discovery.devices.some(device => device.networks?.length > 0)
+    readonly property color ink: "#172d38"
+    readonly property color muted: "#576c76"
+    readonly property color edge: "#dce5e1"
+    readonly property color teal: "#147466"
+
+    width: 1140
+    height: 738
+    minimumWidth: 760
+    minimumHeight: 570
+    visible: true
+    title: qsTr("Stecknetz")
+    color: "#f6f8f6"
+    font.family: "Lato"
+    font.pixelSize: 14
+
+    function startScan() {
+        const chosen = interfaceSelector.currentIndex > 0 ? interfaceSelector.currentText : ""
+        discovery.scan(chosen)
+    }
+
+    function powerlineNetworkLabel(device) {
+        if (device.networks?.length > 0) {
+            return device.networks.map(network => network.factory
+                ? qsTr("Netz %1 · HomePlugAV-Werkskennung").arg(network.number)
+                : qsTr("Netz %1 · Andere Kennung").arg(network.number)).join("\n")
+        }
+        switch (device.networkIdStatus) {
+        case "factory": return qsTr("HomePlugAV-Werksnetz erkannt")
+        case "mixed": return qsTr("Mehrere Kennungen, darunter das HomePlugAV-Werksnetz")
+        case "other": return qsTr("Weicht von der HomePlugAV-Werkskennung ab")
+        default: return qsTr("Nicht ermittelbar")
+        }
+    }
+
+    Component.onCompleted: startScan()
+
+    Connections {
+        target: window.discovery
+        function onResultChanged() {
+            const devices = window.discovery.devices
+            if (!devices.some(device => device.mac === window.selectedMac)) {
+                window.selectedMac = devices[0]?.mac ?? ""
+            }
+        }
+    }
+
+    header: Rectangle {
+        height: 68
+        color: "#ffffff"
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: window.edge
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 29
+            anchors.rightMargin: 29
+            spacing: 11
+
+            Rectangle {
+                Layout.preferredWidth: 37
+                Layout.preferredHeight: 37
+                radius: 10
+                color: "#183f41"
+
+                Glyph {
+                    anchors.centerIn: parent
+                    kind: "plug"
+                    ink: "#e5f6ef"
+                }
+            }
+
+            Label {
+                text: qsTr("Stecknetz")
+                color: window.ink
+                font.bold: true
+                font.pixelSize: 20
+            }
+
+            Item { Layout.fillWidth: true }
+
+            ComboBox {
+                id: interfaceSelector
+
+                Layout.preferredWidth: 187
+                Layout.preferredHeight: 38
+                model: [qsTr("Alle LAN-Schnittstellen")].concat(Array.from(window.discovery.interfaces))
+                enabled: !window.networkBusy
+                Accessible.name: qsTr("LAN-Schnittstelle")
+                onActivated: window.startScan()
+                rightPadding: 32
+                leftPadding: 11
+
+                background: Rectangle {
+                    radius: 8
+                    color: "#ffffff"
+                    border.color: interfaceSelector.activeFocus ? window.teal : "#cedbd5"
+                }
+
+                indicator: Glyph {
+                    x: interfaceSelector.width - width - 8
+                    y: (interfaceSelector.height - height) / 2
+                    kind: "chevron"
+                    ink: window.muted
+                }
+
+                contentItem: Label {
+                    text: interfaceSelector.displayText
+                    color: window.ink
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: 13
+                }
+            }
+
+            Button {
+                id: scanButton
+
+                Layout.preferredWidth: 111
+                Layout.preferredHeight: 38
+                text: window.discovery.scanning ? qsTr("Suche …") : qsTr("Suchen")
+                enabled: !window.networkBusy
+                hoverEnabled: true
+                onClicked: window.startScan()
+
+                background: Rectangle {
+                    radius: 8
+                    color: !scanButton.enabled ? "#e0e9e4" : scanButton.down ? "#0e5a50"
+                           : scanButton.hovered ? "#116c61" : "#147466"
+                    border.width: scanButton.activeFocus ? 2 : 0
+                    border.color: "#87c9b8"
+                }
+
+                contentItem: RowLayout {
+                    spacing: 5
+
+                    Item { Layout.fillWidth: true }
+
+                    Glyph {
+                        Layout.preferredWidth: 19
+                        Layout.preferredHeight: 19
+                        kind: "search"
+                        ink: scanButton.enabled ? "#ffffff" : "#425e58"
+                    }
+
+                    Label {
+                        text: scanButton.text
+                        color: scanButton.enabled ? "#ffffff" : "#425e58"
+                        font.bold: true
+                        font.pixelSize: 13
+                    }
+
+                    Item { Layout.fillWidth: true }
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 29
+        spacing: 20
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 15
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 5
+
+                Label {
+                    text: qsTr("Powerline-Netz")
+                    color: window.ink
+                    font.pixelSize: 33
+                    font.bold: true
+                }
+
+                Label {
+                    text: qsTr("HomePlug-Adapter im lokalen Ethernet")
+                    color: window.muted
+                    font.pixelSize: 15
+                }
+            }
+
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: 32
+                implicitWidth: statusRow.implicitWidth + 24
+                radius: 16
+                color: window.discovery.error && !window.discovery.scanning ? "#f9eae1"
+                       : window.discovery.scanning ? "#e8eeed" : "#e1eee7"
+
+                RowLayout {
+                    id: statusRow
+
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    Rectangle {
+                        Layout.preferredWidth: 7
+                        Layout.preferredHeight: 7
+                        radius: 4
+                        color: window.discovery.scanning ? "#617a79"
+                               : window.discovery.error ? "#a54b2b" : window.teal
+                    }
+
+                    Label {
+                        text: window.discovery.requestingLanPermission ? qsTr("Systemfreigabe läuft")
+                              : window.discovery.scanning ? qsTr("Suche läuft")
+                              : window.discovery.needsLanPermission ? qsTr("LAN-Freigabe nötig")
+                              : window.discovery.error ? qsTr("Suche fehlgeschlagen")
+                              : qsTr("%n Adapter gefunden", "", window.discovery.devices.length)
+                        color: window.discovery.error && !window.discovery.scanning ? "#8c3d25" : "#28534b"
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 18
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 13
+                color: "#ffffff"
+                border.color: window.edge
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    spacing: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 17
+                        Layout.rightMargin: 17
+                        Layout.preferredHeight: 55
+                        spacing: 8
+
+                        Glyph {
+                            Layout.preferredWidth: 19
+                            Layout.preferredHeight: 19
+                            kind: "network"
+                            ink: window.teal
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Netzkarte")
+                            color: window.ink
+                            font.pixelSize: 16
+                            font.bold: true
+                        }
+
+                        Button {
+                            text: window.discovery.readingFritzNames ? qsTr("Lese FRITZ!Box …") : qsTr("FRITZ!Box-Namen lesen")
+                            enabled: !window.networkBusy && window.discovery.devices.length > 0
+                            onClicked: window.discovery.readFritzNames()
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 55
+                        visible: window.discovery.devices.length > 0
+                        color: "#e4f0ea"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 17
+                            anchors.rightMargin: 17
+                            spacing: 10
+
+                            Rectangle {
+                                Layout.preferredWidth: 32
+                                Layout.preferredHeight: 32
+                                radius: 8
+                                color: "#cfe6da"
+
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    width: 20
+                                    height: 20
+                                    kind: "lock"
+                                    ink: window.teal
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                Label {
+                                    text: qsTr("Powerline-Verschlüsselung")
+                                    font.bold: true
+                                    color: window.ink
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: window.hasReportedPowerlineNetwork ? qsTr("Gruppiert nach Netzkennung")
+                                          : qsTr("Keine Netzkennungen gemeldet")
+                                    color: window.muted
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 12
+                                }
+                            }
+
+                            Label {
+                                text: qsTr("AES-128 · HomePlug AV")
+                                color: "#215e51"
+                                font.pixelSize: 13
+                                font.bold: true
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        color: "#eef4f1"
+
+                        Netzkarte {
+                            anchors.fill: parent
+                            devices: window.discovery.devices
+                            error: window.discovery.error
+                            scanning: window.discovery.scanning
+                            needsLanPermission: window.discovery.needsLanPermission
+                            requestingLanPermission: window.discovery.requestingLanPermission
+                            selectedMac: window.selectedMac
+                            interfaceLabel: interfaceSelector.currentText
+                            onDeviceSelected: mac => window.selectedMac = mac
+                            onLanPermissionRequested: window.discovery.requestLanPermission()
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.margins: 13
+                        Layout.leftMargin: 17
+                        text: [window.discovery.note, window.discovery.fritzStatus].filter(Boolean).join(" ")
+                              || qsTr("Die Karte zeigt, wie die Geräte gefunden wurden.")
+                        color: window.muted
+                        font.pixelSize: 12
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+
+            ScrollView {
+                id: sidebar
+
+                Layout.preferredWidth: 264
+                Layout.maximumWidth: 264
+                Layout.fillHeight: true
+                contentWidth: availableWidth
+                clip: true
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+                ColumnLayout {
+                    width: sidebar.availableWidth
+                    spacing: 14
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: details.implicitHeight + 36
+                        color: "#ffffff"
+                        radius: 13
+                        border.color: window.edge
+
+                        ColumnLayout {
+                            id: details
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 18
+                            spacing: 14
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Gerätedetails")
+                                color: window.ink
+                                font.pixelSize: 16
+                                font.bold: true
+                            }
+
+                            Label {
+                                Layout.fillWidth: true
+                                visible: !window.selectedDevice
+                                text: qsTr("Wähle einen gefundenen Adapter in der Netzkarte aus.")
+                                wrapMode: Text.Wrap
+                                color: window.muted
+                                font.pixelSize: 13
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                visible: Boolean(window.selectedDevice)
+                                spacing: 10
+
+                                Rectangle {
+                                    Layout.preferredWidth: 42
+                                    Layout.preferredHeight: 42
+                                    color: window.selectedDevice?.direct ? "#e4f2eb" : "#e9eef8"
+                                    radius: 8
+
+                                    Glyph {
+                                        anchors.centerIn: parent
+                                        kind: "adapter"
+                                        ink: window.selectedDevice?.direct ? window.teal : "#4c6493"
+                                    }
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: window.selectedDevice?.name || ""
+                                    textFormat: Text.PlainText
+                                    wrapMode: Text.Wrap
+                                    color: window.ink
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 1
+                                visible: Boolean(window.selectedDevice)
+                                color: window.edge
+                            }
+
+                            ColumnLayout {
+                                id: localNameForm
+
+                                property bool saveFailed: false
+
+                                Layout.fillWidth: true
+                                visible: Boolean(window.selectedDevice)
+                                spacing: 5
+
+                                function saveName() {
+                                    saveFailed = !window.discovery.saveLocalName(window.selectedMac, localNameInput.text)
+                                }
+
+                                Connections {
+                                    target: window
+                                    function onSelectedMacChanged() {
+                                        localNameForm.saveFailed = false
+                                    }
+                                }
+
+                                Label {
+                                    text: qsTr("Lokaler Name")
+                                    color: window.muted
+                                    font.pixelSize: 12
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 7
+
+                                    TextField {
+                                        id: localNameInput
+
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        maximumLength: 64
+                                        text: window.selectedDevice?.localName || ""
+                                        placeholderText: qsTr("Name vergeben")
+                                        Accessible.name: qsTr("Lokaler Name")
+                                        selectByMouse: true
+                                        onAccepted: {
+                                            if (saveNameButton.enabled) {
+                                                localNameForm.saveName()
+                                            }
+                                        }
+                                    }
+
+                                    Button {
+                                        id: saveNameButton
+
+                                        text: qsTr("Speichern")
+                                        enabled: localNameInput.text.trim() !== (window.selectedDevice?.localName || "")
+                                        onClicked: localNameForm.saveName()
+                                    }
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: localNameForm.saveFailed
+                                    text: qsTr("Der Name konnte nicht gespeichert werden.")
+                                    wrapMode: Text.Wrap
+                                    color: "#8c3d25"
+                                    font.pixelSize: 12
+                                }
+                            }
+
+                            Repeater {
+                                model: window.selectedDevice ? [
+                                    { label: qsTr("Name in der FRITZ!Box"), value: window.selectedDevice.fritzName, mono: false },
+                                    { label: qsTr("Alias vom Adapter"), value: window.selectedDevice.alias || qsTr("Kein Alias gemeldet"), mono: false },
+                                    { label: qsTr("MAC-Adresse"), value: window.selectedDevice.mac, mono: true },
+                                    { label: qsTr("Firmware"), value: window.selectedDevice.firmware || qsTr("Keine Angabe"), mono: true },
+                                    { label: qsTr("Powerline-Netzkennung"), value: window.powerlineNetworkLabel(window.selectedDevice), mono: false },
+                                    { label: qsTr("Erkannt über"), value: window.selectedDevice.direct ? qsTr("LAN") : qsTr("Powerline"), mono: false },
+                                    { label: qsTr("LAN-Schnittstelle"), value: window.selectedDevice.interfaces, mono: true }
+                                ].filter(detail => detail.value) : []
+
+                                delegate: ColumnLayout {
+                                    id: field
+
+                                    required property var modelData
+
+                                    Layout.fillWidth: true
+                                    spacing: 4
+
+                                    Label {
+                                        text: field.modelData.label
+                                        color: window.muted
+                                        font.pixelSize: 12
+                                    }
+
+                                    TextEdit {
+                                        Layout.fillWidth: true
+                                        text: field.modelData.value
+                                        textFormat: TextEdit.PlainText
+                                        readOnly: true
+                                        selectByMouse: true
+                                        activeFocusOnTab: true
+                                        Accessible.name: field.modelData.label
+                                        wrapMode: TextEdit.WrapAnywhere
+                                        color: window.ink
+                                        font.family: field.modelData.mono ? "monospace" : window.font.family
+                                        font.pixelSize: 13
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: visibilityNote.implicitHeight + 32
+                        radius: 12
+                        color: "#e9f1ed"
+
+                        ColumnLayout {
+                            id: visibilityNote
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 16
+                            spacing: 6
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Sichtbarkeit")
+                                font.bold: true
+                                color: window.ink
+                            }
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Adapter in einem getrennten Powerline-Netz erscheinen, wenn sie über LAN erreichbar sind.")
+                                wrapMode: Text.Wrap
+                                color: window.muted
+                                font.pixelSize: 13
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

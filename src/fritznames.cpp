@@ -87,8 +87,8 @@ void FritzNames::requestNextName()
         m_pending.clear();
         const auto error = httpStatus == 401 || httpStatus == 403 || httpStatus == 404
             || entry.errorCode == QStringLiteral("401") || entry.errorCode == QStringLiteral("606")
-            ? tr("Der Gerätedienst der FRITZ!Box ist nicht verfügbar. Prüfe den Zugriff für Anwendungen.")
-            : tr("Die FRITZ!Box-Gerätenamen konnten nicht gelesen werden.");
+            ? tr("The FRITZ!Box device service is unavailable. Check the router's application access setting.")
+            : tr("Could not read device names from the FRITZ!Box.");
         emit finished(m_names, error);
     });
 }

@@ -469,7 +469,7 @@ QJsonArray deviceList(const QMap<QByteArray, Adapter> &adapters,
             const auto firmware = aliasIsFirmware && device->firmware.isEmpty() ? device->alias : device->firmware;
             const auto alias = aliasIsFirmware || device->alias == firmware ? QString{} : device->alias;
             const auto name = aliasIsFirmware || firmware.startsWith(tpLinkMarker, Qt::CaseInsensitive)
-                ? QStringLiteral("TP-Link Powerline") : QStringLiteral("HomePlug-Adapter");
+                ? QStringLiteral("TP-Link Powerline") : QStringLiteral("HomePlug adapter");
             auto ids = device->networkIds.values();
             std::sort(ids.begin(), ids.end());
             QJsonArray networks;
@@ -515,10 +515,10 @@ int scanPowerline(QMap<int, Interface> interfaces)
     if (qualcomm.fd < 0 || broadcom.fd < 0) {
         if (qualcomm.error == EPERM || qualcomm.error == EACCES
             || broadcom.error == EPERM || broadcom.error == EACCES) {
-            return fail(QStringLiteral("Der Suchdienst braucht eine einmalige LAN-Freigabe (CAP_NET_RAW)."),
+            return fail(QStringLiteral("The discovery service needs one-time LAN authorization (CAP_NET_RAW)."),
                         QStringLiteral("lan_permission_required"));
         }
-        return fail(QStringLiteral("Der Suchdienst konnte keinen Ethernet-Socket öffnen."));
+        return fail(QStringLiteral("The discovery service could not open an Ethernet socket."));
     }
 
     QStringList partialInterfaces;
@@ -537,9 +537,9 @@ int scanPowerline(QMap<int, Interface> interfaces)
         }
     }
     if (interfaces.isEmpty()) {
-        return fail(QStringLiteral("Die Suchanfrage konnte auf keiner LAN-Schnittstelle gesendet werden."));
+        return fail(QStringLiteral("The discovery service could not send a request on any LAN interface."));
     }
-    const auto readError = QStringLiteral("Die Ethernet-Antworten konnten nicht gelesen werden.");
+    const auto readError = QStringLiteral("Could not read the Ethernet responses.");
     const std::array<pollfd, 2> inputs{{{qualcomm.fd, POLLIN, 0}, {broadcom.fd, POLLIN, 0}}};
 
     QMap<QByteArray, Adapter> adapters;
@@ -657,10 +657,10 @@ int scanPowerline(QMap<int, Interface> interfaces)
 
     QStringList notes;
     if (!partialInterfaces.isEmpty()) {
-        notes.append(QStringLiteral("Suche auf %1 war eingeschränkt.").arg(partialInterfaces.join(QStringLiteral(", "))));
+        notes.append(QStringLiteral("Discovery was limited on %1.").arg(partialInterfaces.join(QStringLiteral(", "))));
     }
     if (membershipIncomplete) {
-        notes.append(QStringLiteral("Mindestens ein LAN-Adapter lieferte keine auswertbare Netzliste."));
+        notes.append(QStringLiteral("At least one adapter reachable over LAN returned no usable network list."));
     }
     return printResult({{QStringLiteral("devices"), deviceList(adapters, interfaces)},
                         {QStringLiteral("note"), notes.join(u' ')}});
@@ -670,7 +670,7 @@ int scanPowerline(QMap<int, Interface> interfaces)
 int main(int argc, char *argv[])
 {
     if (argc > 2) {
-        return fail(QStringLiteral("Wähle höchstens eine LAN-Schnittstelle."));
+        return fail(QStringLiteral("Select at most one LAN interface."));
     }
     const auto requestedInterface = argc == 2 ? QString::fromLocal8Bit(argv[1]) : QString{};
     QMap<int, Interface> interfaces;
@@ -684,7 +684,7 @@ int main(int argc, char *argv[])
         }
     }
     if (interfaces.isEmpty()) {
-        return fail(QStringLiteral("Keine aktive LAN-Schnittstelle gefunden. Verbinde den Rechner per Ethernet."));
+        return fail(QStringLiteral("No active LAN interface found. Connect this computer via Ethernet."));
     }
 
     return scanPowerline(std::move(interfaces));

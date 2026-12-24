@@ -129,7 +129,7 @@ Item {
                     spacing: 3
 
                     Label {
-                        text: qsTr("Dieser Rechner")
+                        text: qsTr("This computer")
                         color: "#ffffff"
                         font.pixelSize: 15
                         font.bold: true
@@ -162,11 +162,11 @@ Item {
                                                       || modelData.alias || modelData.name
                 readonly property var powerlineNetworks: modelData.networks || []
                 readonly property bool hasFactoryNetwork: powerlineNetworks.some(network => network.factory)
-                readonly property string networkLabel: powerlineNetworks.length === 0 ? qsTr("Netz unbekannt")
-                    : powerlineNetworks.length === 1 ? qsTr("Netz %1").arg(powerlineNetworks[0].number)
-                    : qsTr("Netze %1").arg(powerlineNetworks.map(network => network.number).join(", "))
-                readonly property string linkLabel: modelData.direct ? qsTr("Per LAN erreichbar")
-                                                                      : qsTr("Über Powerline gemeldet")
+                readonly property string networkLabel: powerlineNetworks.length === 0 ? qsTr("Unknown network")
+                    : powerlineNetworks.length === 1 ? qsTr("Network %1").arg(powerlineNetworks[0].number)
+                    : qsTr("Networks %1").arg(powerlineNetworks.map(network => network.number).join(", "))
+                readonly property string linkLabel: modelData.direct ? qsTr("Reachable over LAN")
+                                                                      : qsTr("Reported over Powerline")
 
                 x: map.sideInset + (index % map.columns) * (map.cardWidth + map.gap)
                 y: map.firstCardY + Math.floor(index / map.columns) * map.rowPitch
@@ -287,7 +287,7 @@ Item {
                                 id: networkType
 
                                 visible: text.length > 0
-                                text: node.hasFactoryNetwork ? qsTr("Werkskennung")
+                                text: node.hasFactoryNetwork ? qsTr("Factory ID")
                                       : node.powerlineNetworks.length > 0 ? qsTr("AES-128") : ""
                                 color: networkText.color
                                 font.pixelSize: 11
@@ -322,9 +322,9 @@ Item {
                 Label {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: map.scanning ? qsTr("Suche nach Powerline-Adaptern")
-                          : map.needsLanPermission ? qsTr("LAN-Zugriff für die Suche")
-                          : map.error ? qsTr("Suche nicht verfügbar") : qsTr("Keine Adapter gefunden")
+                    text: map.scanning ? qsTr("Scanning for Powerline adapters")
+                          : map.needsLanPermission ? qsTr("LAN access for discovery")
+                          : map.error ? qsTr("Scan unavailable") : qsTr("No adapters found")
                     color: map.ink
                     wrapMode: Text.Wrap
                     font.pixelSize: 17
@@ -334,9 +334,9 @@ Item {
                 Label {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: map.scanning ? qsTr("Warte auf Antworten aus dem lokalen Netz.")
-                          : map.requestingLanPermission ? qsTr("Bestätige die Freigabe im Systemdialog.")
-                          : map.error || qsTr("Prüfe die LAN-Verbindung zum Powerline-Netz und suche erneut.")
+                    text: map.scanning ? qsTr("Waiting for replies from the local network.")
+                          : map.requestingLanPermission ? qsTr("Confirm the request in the system dialog.")
+                          : map.error || qsTr("Check the LAN connection to your Powerline network and scan again.")
                     color: map.muted
                     wrapMode: Text.Wrap
                     font.pixelSize: 13
@@ -349,7 +349,7 @@ Item {
                     Layout.topMargin: 5
                     visible: map.needsLanPermission && !map.scanning
                     enabled: !map.requestingLanPermission
-                    text: qsTr("LAN-Zugriff freigeben")
+                    text: qsTr("Grant LAN access")
                     onClicked: map.lanPermissionRequested()
                     hoverEnabled: true
                     padding: 9

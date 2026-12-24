@@ -16,9 +16,9 @@ target_link_libraries(stecknetz PRIVATE Qt6::Network Qt6::Quick Qt6::QuickContro
 add_dependencies(stecknetz stecknetz-discovery)
 
 set_source_files_properties(ui/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
-set_source_files_properties(ui/Netzkarte.qml PROPERTIES QT_RESOURCE_ALIAS Netzkarte.qml)
+set_source_files_properties(ui/NetworkMap.qml PROPERTIES QT_RESOURCE_ALIAS NetworkMap.qml)
 set_source_files_properties(ui/Glyph.qml PROPERTIES QT_RESOURCE_ALIAS Glyph.qml)
 qt_add_qml_module(stecknetz
     URI Stecknetz
-    QML_FILES ui/Main.qml ui/Netzkarte.qml ui/Glyph.qml
+    QML_FILES ui/Main.qml ui/NetworkMap.qml ui/Glyph.qml
 )

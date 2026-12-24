@@ -30,24 +30,24 @@ Discovery::Discovery(QUrl fritzEndpoint) : m_fritz(std::move(fritzEndpoint))
     connect(&m_timeout, &QTimer::timeout, &m_process, &QProcess::kill);
     connect(&m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
-            finish(tr("Der Suchdienst konnte nicht gestartet werden."));
+            finish(tr("The discovery service could not start."));
         }
     });
     connect(&m_process, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus status) {
         const auto result = QJsonDocument::fromJson(m_process.readAllStandardOutput()).object();
         if (status == QProcess::CrashExit) {
-            finish(tr("Die Suche wurde unterbrochen. Starte sie erneut."));
+            finish(tr("The scan was interrupted. Try again."));
             return;
         }
         if (exitCode != 0 || !result.value(QStringLiteral("devices")).isArray()) {
             const bool needsLanPermission = result.value(QStringLiteral("code")).toString()
                 == QStringLiteral("lan_permission_required");
             if (needsLanPermission && m_scanAfterPermission) {
-                finish(tr("Der Suchdienst kann die erteilte LAN-Freigabe in dieser Sitzung nicht nutzen."));
+                finish(tr("The discovery service cannot use the granted LAN access in this session."));
                 return;
             }
             const auto error = result.value(QStringLiteral("error")).toString();
-            finish(error.isEmpty() ? tr("Der Suchdienst hat keine lesbare Antwort geliefert.") : error,
+            finish(error.isEmpty() ? tr("The discovery service returned an unreadable response.") : error,
                    {}, {}, needsLanPermission);
             return;
         }
@@ -58,18 +58,18 @@ Discovery::Discovery(QUrl fritzEndpoint) : m_fritz(std::move(fritzEndpoint))
     m_permissionProcess.setStandardErrorFile(QProcess::nullDevice());
     connect(&m_permissionProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
-            finishLanPermissionRequest(tr("Die Systemabfrage konnte nicht gestartet werden."));
+            finishLanPermissionRequest(tr("The system authorization prompt could not start."));
         }
     });
     connect(&m_permissionProcess, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus status) {
         if (status == QProcess::NormalExit && exitCode == 0) {
             finishLanPermissionRequest();
         } else if (status == QProcess::NormalExit && exitCode == 126) {
-            finishLanPermissionRequest(tr("Die LAN-Freigabe wurde abgebrochen."));
+            finishLanPermissionRequest(tr("The LAN access request was canceled."));
         } else if (status == QProcess::NormalExit && exitCode == 127) {
-            finishLanPermissionRequest(tr("Die Systemfreigabe war nicht möglich. Prüfe, ob eine PolicyKit-Anmeldung verfügbar ist."));
+            finishLanPermissionRequest(tr("System authorization failed. Check whether a graphical PolicyKit agent is available."));
         } else {
-            finishLanPermissionRequest(tr("Die LAN-Freigabe konnte für den Suchdienst nicht gespeichert werden."));
+            finishLanPermissionRequest(tr("LAN access could not be saved for the discovery service."));
         }
     });
     connect(&m_fritz, &FritzNames::finished, this, [this](const auto &names, const QString &error) {
@@ -85,10 +85,10 @@ Discovery::Discovery(QUrl fritzEndpoint) : m_fritz(std::move(fritzEndpoint))
         if (!error.isEmpty()) {
             m_fritzStatus = error;
         } else if (matched == 0) {
-            m_fritzStatus = tr("Die FRITZ!Box meldet keine Namen zu diesen MAC-Adressen.");
+            m_fritzStatus = tr("The FRITZ!Box reported no names for these MAC addresses.");
         } else {
-            m_fritzStatus = matched == 1 ? tr("Einen Namen aus der FRITZ!Box übernommen.")
-                                        : tr("%1 Namen aus der FRITZ!Box übernommen.").arg(matched);
+            m_fritzStatus = matched == 1 ? tr("Loaded 1 name from the FRITZ!Box.")
+                                        : tr("Loaded %1 names from the FRITZ!Box.").arg(matched);
         }
         m_readingFritzNames = false;
         emit resultChanged();
@@ -105,7 +105,7 @@ void Discovery::scan(const QString &interfaceName)
     emit fritzChanged();
     refreshInterfaces();
     if (!interfaceName.isEmpty() && !m_interfaces.contains(interfaceName)) {
-        finish(tr("Die gewählte LAN-Schnittstelle ist nicht mehr verbunden."));
+        finish(tr("The selected LAN interface is no longer connected."));
         return;
     }
     m_scanInterface = interfaceName;
@@ -127,7 +127,7 @@ void Discovery::requestLanPermission()
     const auto setcap = QStandardPaths::findExecutable(QStringLiteral("setcap"),
         {QStringLiteral("/usr/sbin"), QStringLiteral("/usr/bin"), QStringLiteral("/sbin"), QStringLiteral("/bin")});
     if (pkexec.isEmpty() || setcap.isEmpty()) {
-        finish(tr("Für die Freigabe im Fenster fehlen pkexec oder setcap. Die manuelle Einrichtung steht in der README."));
+        finish(tr("Granting access from the app requires pkexec and setcap. See the README for manual setup."));
         return;
     }
 

@@ -36,14 +36,14 @@ ApplicationWindow {
     function powerlineNetworkLabel(device) {
         if (device.networks?.length > 0) {
             return device.networks.map(network => network.factory
-                ? qsTr("Netz %1 · HomePlugAV-Werkskennung").arg(network.number)
-                : qsTr("Netz %1 · Andere Kennung").arg(network.number)).join("\n")
+                ? qsTr("Network %1 · HomePlugAV factory ID").arg(network.number)
+                : qsTr("Network %1 · Non-factory ID").arg(network.number)).join("\n")
         }
         switch (device.networkIdStatus) {
-        case "factory": return qsTr("HomePlugAV-Werksnetz erkannt")
-        case "mixed": return qsTr("Mehrere Kennungen, darunter das HomePlugAV-Werksnetz")
-        case "other": return qsTr("Weicht von der HomePlugAV-Werkskennung ab")
-        default: return qsTr("Nicht ermittelbar")
+        case "factory": return qsTr("HomePlugAV factory network detected")
+        case "mixed": return qsTr("Multiple IDs, including the HomePlugAV factory ID")
+        case "other": return qsTr("Differs from the HomePlugAV factory ID")
+        default: return qsTr("Unknown")
         }
     }
 
@@ -103,9 +103,9 @@ ApplicationWindow {
 
                 Layout.preferredWidth: 187
                 Layout.preferredHeight: 38
-                model: [qsTr("Alle LAN-Schnittstellen")].concat(Array.from(window.discovery.interfaces))
+                model: [qsTr("All LAN interfaces")].concat(Array.from(window.discovery.interfaces))
                 enabled: !window.networkBusy
-                Accessible.name: qsTr("LAN-Schnittstelle")
+                Accessible.name: qsTr("LAN interface")
                 onActivated: window.startScan()
                 rightPadding: 32
                 leftPadding: 11
@@ -137,7 +137,7 @@ ApplicationWindow {
 
                 Layout.preferredWidth: 111
                 Layout.preferredHeight: 38
-                text: window.discovery.scanning ? qsTr("Suche …") : qsTr("Suchen")
+                text: window.discovery.scanning ? qsTr("Scanning…") : qsTr("Scan")
                 enabled: !window.networkBusy
                 hoverEnabled: true
                 onClicked: window.startScan()
@@ -189,14 +189,14 @@ ApplicationWindow {
                 spacing: 5
 
                 Label {
-                    text: qsTr("Powerline-Netz")
+                    text: qsTr("Powerline network")
                     color: window.ink
                     font.pixelSize: 33
                     font.bold: true
                 }
 
                 Label {
-                    text: qsTr("HomePlug-Adapter im lokalen Ethernet")
+                    text: qsTr("HomePlug adapters on the local Ethernet network")
                     color: window.muted
                     font.pixelSize: 15
                 }
@@ -225,11 +225,12 @@ ApplicationWindow {
                     }
 
                     Label {
-                        text: window.discovery.requestingLanPermission ? qsTr("Systemfreigabe läuft")
-                              : window.discovery.scanning ? qsTr("Suche läuft")
-                              : window.discovery.needsLanPermission ? qsTr("LAN-Freigabe nötig")
-                              : window.discovery.error ? qsTr("Suche fehlgeschlagen")
-                              : qsTr("%n Adapter gefunden", "", window.discovery.devices.length)
+                        text: window.discovery.requestingLanPermission ? qsTr("Waiting for authorization")
+                              : window.discovery.scanning ? qsTr("Scan in progress")
+                              : window.discovery.needsLanPermission ? qsTr("LAN access required")
+                              : window.discovery.error ? qsTr("Scan failed")
+                              : window.discovery.devices.length === 1 ? qsTr("1 adapter found")
+                              : qsTr("%1 adapters found").arg(window.discovery.devices.length)
                         color: window.discovery.error && !window.discovery.scanning ? "#8c3d25" : "#28534b"
                         font.pixelSize: 12
                         font.bold: true
@@ -271,14 +272,14 @@ ApplicationWindow {
 
                         Label {
                             Layout.fillWidth: true
-                            text: qsTr("Netzkarte")
+                            text: qsTr("Network map")
                             color: window.ink
                             font.pixelSize: 16
                             font.bold: true
                         }
 
                         Button {
-                            text: window.discovery.readingFritzNames ? qsTr("Lese FRITZ!Box …") : qsTr("FRITZ!Box-Namen lesen")
+                            text: window.discovery.readingFritzNames ? qsTr("Reading FRITZ!Box…") : qsTr("Read FRITZ!Box names")
                             enabled: !window.networkBusy && window.discovery.devices.length > 0
                             onClicked: window.discovery.readFritzNames()
                         }
@@ -316,15 +317,15 @@ ApplicationWindow {
                                 spacing: 2
 
                                 Label {
-                                    text: qsTr("Powerline-Verschlüsselung")
+                                    text: qsTr("Powerline encryption")
                                     font.bold: true
                                     color: window.ink
                                 }
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: window.hasReportedPowerlineNetwork ? qsTr("Gruppiert nach Netzkennung")
-                                          : qsTr("Keine Netzkennungen gemeldet")
+                                    text: window.hasReportedPowerlineNetwork ? qsTr("Grouped by network ID")
+                                          : qsTr("No network IDs reported")
                                     color: window.muted
                                     elide: Text.ElideRight
                                     font.pixelSize: 12
@@ -345,7 +346,7 @@ ApplicationWindow {
                         Layout.fillHeight: true
                         color: "#eef4f1"
 
-                        Netzkarte {
+                        NetworkMap {
                             anchors.fill: parent
                             devices: window.discovery.devices
                             error: window.discovery.error
@@ -364,7 +365,7 @@ ApplicationWindow {
                         Layout.margins: 13
                         Layout.leftMargin: 17
                         text: [window.discovery.note, window.discovery.fritzStatus].filter(Boolean).join(" ")
-                              || qsTr("Die Karte zeigt, wie die Geräte gefunden wurden.")
+                              || qsTr("The map shows how each adapter was discovered.")
                         color: window.muted
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
@@ -404,7 +405,7 @@ ApplicationWindow {
 
                             Label {
                                 Layout.fillWidth: true
-                                text: qsTr("Gerätedetails")
+                                text: qsTr("Device details")
                                 color: window.ink
                                 font.pixelSize: 16
                                 font.bold: true
@@ -413,7 +414,7 @@ ApplicationWindow {
                             Label {
                                 Layout.fillWidth: true
                                 visible: !window.selectedDevice
-                                text: qsTr("Wähle einen gefundenen Adapter in der Netzkarte aus.")
+                                text: qsTr("Select an adapter on the network map.")
                                 wrapMode: Text.Wrap
                                 color: window.muted
                                 font.pixelSize: 13
@@ -476,7 +477,7 @@ ApplicationWindow {
                                 }
 
                                 Label {
-                                    text: qsTr("Lokaler Name")
+                                    text: qsTr("Local name")
                                     color: window.muted
                                     font.pixelSize: 12
                                 }
@@ -492,8 +493,8 @@ ApplicationWindow {
                                         Layout.minimumWidth: 0
                                         maximumLength: 64
                                         text: window.selectedDevice?.localName || ""
-                                        placeholderText: qsTr("Name vergeben")
-                                        Accessible.name: qsTr("Lokaler Name")
+                                        placeholderText: qsTr("Enter a name")
+                                        Accessible.name: qsTr("Local name")
                                         selectByMouse: true
                                         onAccepted: {
                                             if (saveNameButton.enabled) {
@@ -505,7 +506,7 @@ ApplicationWindow {
                                     Button {
                                         id: saveNameButton
 
-                                        text: qsTr("Speichern")
+                                        text: qsTr("Save")
                                         enabled: localNameInput.text.trim() !== (window.selectedDevice?.localName || "")
                                         onClicked: localNameForm.saveName()
                                     }
@@ -514,7 +515,7 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: localNameForm.saveFailed
-                                    text: qsTr("Der Name konnte nicht gespeichert werden.")
+                                    text: qsTr("Could not save the name.")
                                     wrapMode: Text.Wrap
                                     color: "#8c3d25"
                                     font.pixelSize: 12
@@ -523,13 +524,13 @@ ApplicationWindow {
 
                             Repeater {
                                 model: window.selectedDevice ? [
-                                    { label: qsTr("Name in der FRITZ!Box"), value: window.selectedDevice.fritzName, mono: false },
-                                    { label: qsTr("Alias vom Adapter"), value: window.selectedDevice.alias || qsTr("Kein Alias gemeldet"), mono: false },
-                                    { label: qsTr("MAC-Adresse"), value: window.selectedDevice.mac, mono: true },
-                                    { label: qsTr("Firmware"), value: window.selectedDevice.firmware || qsTr("Keine Angabe"), mono: true },
-                                    { label: qsTr("Powerline-Netzkennung"), value: window.powerlineNetworkLabel(window.selectedDevice), mono: false },
-                                    { label: qsTr("Erkannt über"), value: window.selectedDevice.direct ? qsTr("LAN") : qsTr("Powerline"), mono: false },
-                                    { label: qsTr("LAN-Schnittstelle"), value: window.selectedDevice.interfaces, mono: true }
+                                    { label: qsTr("FRITZ!Box name"), value: window.selectedDevice.fritzName, mono: false },
+                                    { label: qsTr("Adapter alias"), value: window.selectedDevice.alias || qsTr("No alias reported"), mono: false },
+                                    { label: qsTr("MAC address"), value: window.selectedDevice.mac, mono: true },
+                                    { label: qsTr("Firmware"), value: window.selectedDevice.firmware || qsTr("Not reported"), mono: true },
+                                    { label: qsTr("Powerline network ID"), value: window.powerlineNetworkLabel(window.selectedDevice), mono: false },
+                                    { label: qsTr("Discovered via"), value: window.selectedDevice.direct ? qsTr("LAN") : qsTr("Powerline"), mono: false },
+                                    { label: qsTr("LAN interface"), value: window.selectedDevice.interfaces, mono: true }
                                 ].filter(detail => detail.value) : []
 
                                 delegate: ColumnLayout {
@@ -581,14 +582,14 @@ ApplicationWindow {
 
                             Label {
                                 Layout.fillWidth: true
-                                text: qsTr("Sichtbarkeit")
+                                text: qsTr("Visibility")
                                 font.bold: true
                                 color: window.ink
                             }
 
                             Label {
                                 Layout.fillWidth: true
-                                text: qsTr("Adapter in einem getrennten Powerline-Netz erscheinen, wenn sie über LAN erreichbar sind.")
+                                text: qsTr("Adapters on a separate Powerline network appear if they are reachable over LAN.")
                                 wrapMode: Text.Wrap
                                 color: window.muted
                                 font.pixelSize: 13

@@ -1,0 +1,29 @@
+.TH STECKNETZ 1 "December 2026" "Stecknetz" "User Commands"
+.SH NAME
+stecknetz \- discover HomePlug Powerline adapters on a local Ethernet network
+.SH SYNOPSIS
+.B stecknetz
+.SH DESCRIPTION
+Stecknetz scans active Ethernet interfaces and displays Powerline adapters
+grouped by network ID. Select an adapter to inspect its details or save a
+local name. The optional FRITZ!Box lookup sends the discovered MAC addresses
+to fritz.box on the local network.
+.SH PERMISSIONS
+Run the application as a regular user. Select
+.B Grant LAN access
+to authorize the discovery helper via PolicyKit.
+An administrator can also run
+.B setcap cap_net_raw=ep /usr/lib/stecknetz/stecknetz-discovery
+as root. Authorization may be required again after an upgrade.
+.SH FILES
+.I $XDG_CONFIG_HOME/Stecknetz/geraetenamen.ini
+stores local adapter names. The default configuration directory is
+.IR ~/.config .
+.SH LICENSES
+Stecknetz is licensed under the MIT License.
+It uses Qt 6 under the GNU Lesser General Public License, version 3.
+Select
+.B Licenses
+to read the Qt notice and the complete license texts offline.
+.SH SEE ALSO
+.BR setcap (8)

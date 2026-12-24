@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Stecknetz
+GenericName=Powerline Network Map
+Comment=Discover HomePlug adapters and view their Powerline networks
+Exec=stecknetz
+Icon=io.github.silentius.stecknetz
+Terminal=false
+Categories=Network;Qt;
+Keywords=Powerline;HomePlug;Ethernet;LAN;PLC;

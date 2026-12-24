@@ -1,0 +1,22 @@
+Qt 6
+Copyright (C) The Qt Company Ltd. and other Qt contributors.
+
+Stecknetz and its discovery helper use Qt 6. Qt and its use in Stecknetz
+are covered by the GNU Lesser General Public License, version 3 (LGPLv3).
+Stecknetz's own code is licensed under the MIT License.
+
+The application dynamically links to the system's Qt libraries and uses
+Qt Core, Network, GUI, QML, Quick, Quick Controls, Quick Layouts and SVG.
+You may replace the libraries with compatible modified versions and
+reverse engineer the application to debug those modifications.
+
+Select Licenses in Stecknetz to read the complete LGPLv3 and GPLv3 texts
+offline. They are also in the source tree under LICENSES/ and on Debian
+and Ubuntu in /usr/share/common-licenses/LGPL-3 and GPL-3.
+
+For the exact Qt source and patches used by your distribution, see its
+qt6-base, qt6-declarative and qt6-svg source packages. Package-specific
+copyright notices are in /usr/share/doc/<package>/copyright.
+
+Qt source archives: https://download.qt.io/archive/qt/
+Qt licensing: https://doc.qt.io/qt-6/licensing.html

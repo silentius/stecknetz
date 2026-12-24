@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Stecknetz</title>
+  <rect x="4" y="6" width="120" height="118" rx="29" fill="#183f41"/>
+  <rect x="4" y="3" width="120" height="117" rx="29" fill="#147466"/>
+  <g fill="#e5f6ef">
+    <rect x="44" y="17" width="10" height="32" rx="5"/>
+    <rect x="74" y="17" width="10" height="32" rx="5"/>
+    <path d="M32 43h64v16a32 32 0 0 1-64 0Z"/>
+    <rect x="27" y="39" width="74" height="10" rx="5"/>
+    <rect x="58" y="84" width="12" height="24" rx="6"/>
+  </g>
+  <g fill="#147466">
+    <path d="M64 56v9m-13 7v-7h26v7" fill="none" stroke="#147466" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="64" cy="55" r="5"/>
+    <circle cx="51" cy="73" r="5"/>
+    <circle cx="77" cy="73" r="5"/>
+  </g>
+</svg>

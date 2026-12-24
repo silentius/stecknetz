@@ -54,3 +54,12 @@ compile_commands.json
 *creator.user*
 
 *_qmlcache.qrc
+
+# Debian build output
+/obj-*/
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/stecknetz/
+/debian/*.debhelper*
+/debian/*.substvars

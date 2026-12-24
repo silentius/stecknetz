@@ -1,0 +1,28 @@
+Source: stecknetz
+Section: net
+Priority: optional
+Maintainer: silentius <dev@silentius.com>
+Build-Depends: debhelper-compat (= 13), cmake (>= 3.16), libgl-dev,
+               libqt6opengl6-dev, qt6-base-dev (>= 6.2), qt6-declarative-dev (>= 6.2)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/silentius/stecknetz
+Vcs-Git: https://github.com/silentius/stecknetz.git
+Vcs-Browser: https://github.com/silentius/stecknetz
+
+Package: stecknetz
+Architecture: linux-any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         libcap2-bin, pkexec, libqt6svg6, qt6-qpa-plugins,
+         qml6-module-qtqml-workerscript, qml6-module-qtquick,
+         qml6-module-qtquick-controls, qml6-module-qtquick-layouts,
+         qml6-module-qtquick-templates, qml6-module-qtquick-window
+Recommends: fonts-lato, qt6-wayland
+Description: network map for HomePlug Powerline adapters
+ Stecknetz discovers adapters over Ethernet, groups them by Powerline
+ network ID and displays device names, MAC addresses and firmware versions.
+ It can also look up device names on a local FRITZ!Box.
+ Stecknetz uses Qt 6 under the GNU LGPL version 3.
+ .
+ The separate discovery helper needs authorization for raw LAN access
+ on first use. The graphical interface runs as a regular user.

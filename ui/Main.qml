@@ -1,5 +1,3 @@
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -8,6 +6,7 @@ ApplicationWindow {
     id: window
 
     required property var discovery
+    required property var licenses
     property string selectedMac: ""
     readonly property var selectedDevice: discovery.devices.find(device => device.mac === selectedMac)
     readonly property bool networkBusy: discovery.scanning || discovery.readingFritzNames
@@ -59,6 +58,61 @@ ApplicationWindow {
         }
     }
 
+    Dialog {
+        id: licenseDialog
+
+        parent: window.contentItem
+        anchors.centerIn: parent
+        width: Math.min(700, window.width - 48)
+        height: Math.min(580, window.contentItem.height - 32)
+        modal: true
+        title: qsTr("Licenses")
+        standardButtons: Dialog.Close
+        padding: 18
+        onOpened: licenseSelector.forceActiveFocus()
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            ComboBox {
+                id: licenseSelector
+
+                Layout.fillWidth: true
+                Accessible.name: qsTr("License document")
+                textRole: "title"
+                valueRole: "body"
+                model: [
+                    { title: qsTr("Qt 6 notice"), body: window.licenses.qt },
+                    { title: qsTr("GNU Lesser General Public License v3.0"), body: window.licenses.lgpl },
+                    { title: qsTr("GNU General Public License v3.0"), body: window.licenses.gpl },
+                    { title: qsTr("Stecknetz · MIT License"), body: window.licenses.mit }
+                ]
+            }
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentWidth: availableWidth
+                clip: true
+
+                TextArea {
+                    Accessible.name: licenseSelector.currentText
+                    background: Rectangle { color: "#ffffff" }
+                    padding: 10
+                    text: licenseSelector.currentValue || ""
+                    textFormat: TextEdit.PlainText
+                    readOnly: true
+                    selectByMouse: true
+                    wrapMode: TextEdit.Wrap
+                    color: window.ink
+                    font.family: "monospace"
+                    font.pixelSize: 13
+                    onTextChanged: cursorPosition = 0
+                }
+            }
+        }
+    }
+
     header: Rectangle {
         height: 68
         color: "#ffffff"
@@ -97,6 +151,13 @@ ApplicationWindow {
             }
 
             Item { Layout.fillWidth: true }
+
+            Button {
+                text: qsTr("Licenses")
+                flat: true
+                palette.buttonText: window.teal
+                onClicked: licenseDialog.open()
+            }
 
             ComboBox {
                 id: interfaceSelector

@@ -1,0 +1,5 @@
+stecknetz (0.1.0) unstable; urgency=medium
+
+  * Initial package with a Network launcher and a separate discovery helper.
+
+ -- silentius <dev@silentius.com>  Thu, 24 Dec 2026 11:00:00 +0100

@@ -1,5 +1,3 @@
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -310,7 +308,7 @@ Item {
             color: "#ffffff"
             border.color: "#d8e2de"
 
-            ColumnLayout {
+            Column {
                 id: emptyMessage
 
                 anchors.left: parent.left
@@ -320,7 +318,7 @@ Item {
                 spacing: 7
 
                 Label {
-                    Layout.fillWidth: true
+                    width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: map.scanning ? qsTr("Scanning for Powerline adapters")
                           : map.needsLanPermission ? qsTr("LAN access for discovery")
@@ -332,7 +330,7 @@ Item {
                 }
 
                 Label {
-                    Layout.fillWidth: true
+                    width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: map.scanning ? qsTr("Waiting for replies from the local network.")
                           : map.requestingLanPermission ? qsTr("Confirm the request in the system dialog.")
@@ -345,8 +343,7 @@ Item {
                 Button {
                     id: grantButton
 
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 5
+                    anchors.horizontalCenter: parent.horizontalCenter
                     visible: map.needsLanPermission && !map.scanning
                     enabled: !map.requestingLanPermission
                     text: qsTr("Grant LAN access")
